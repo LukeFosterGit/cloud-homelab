@@ -1,0 +1,38 @@
+---
+- name: Restore docker pgsql database
+  hosts: "{{ target_host }}"
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: ensure database is empty
+      ansible.builtin.command:
+        cmd: docker compose exec -T db psql -U homelab -d homelab -tAc "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';"
+        chdir: /opt/homelab/app
+      register: tables
+      changed_when: false
+      check_mode: false
+
+    - name: stop process if database is not empty
+      ansible.builtin.fail:
+      when: tables.stdout | int != 0
+
+    - name: create backups directory
+      ansible.builtin.file:
+        path: /opt/homelab/app/backups
+        state: directory
+        mode: '0700'
+        owner: root
+        group: root
+
+    - name: copy baseline dump to managed server if database is empty
+      ansible.builtin.copy:
+        src: /home/foster/projects/cloud-homelab/app/backups/homelab.dump
+        dest: /opt/homelab/app/backups/baseline.dump
+        mode: '0600'
+      when: tables.stdout | int == 0
+
+    - name: restore database to baseline
+      ansible.builtin.shell:
+        cmd: docker compose exec -T db pg_restore --single-transaction -U homelab -d homelab < /opt/homelab/app/backups/baseline.dump
+        chdir: /opt/homelab/app

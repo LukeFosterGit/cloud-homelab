@@ -1,0 +1,28 @@
+---
+- name: Configure Ubuntu server baseline
+  hosts: "{{ target_hosts | default('homelab') }}"
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Verify the server is running Ubuntu
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == "Ubuntu"
+        fail_msg: "This playbook only supports Ubuntu."
+        success_msg: "Ubuntu detected. Continuing setup."
+
+    - name: Install essential server packages
+      ansible.builtin.apt:
+        name: "{{ baseline_packages }}"
+        state: present
+        update_cache: false
+
+    - name: Create homelab directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ application_owner }}"
+        group: "{{ application_group }}"
+        mode: "0755"
+      loop: "{{ baseline_directories }}"

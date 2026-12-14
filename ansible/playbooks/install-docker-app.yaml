@@ -1,0 +1,37 @@
+---
+- name: install custom docker compose application
+  hosts: "{{ target_hosts }}"
+  become: true
+  gather_facts: false
+
+  vars_files:
+    - ../vars/env-vault.yaml
+
+  tasks:
+    - name: create application directory on deployment server
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - /opt/homelab/app
+        - /opt/homelab/app/nginx
+
+    - name: copy application files to deployment server
+      ansible.builtin.copy:
+        src: "/home/foster/projects/cloud-homelab/app/{{ item }}"
+        dest: "/opt/homelab/app/{{ item }}"
+        mode: '0644'
+      loop:
+        - Dockerfile
+        - app.py
+        - requirements.txt
+        - compose.yaml
+        - nginx/default.conf
+
+    - name: create .env file from template
+      ansible.builtin.template:
+        src: ../templates/env.conf.j2
+        dest: /opt/homelab/app/.env
+        mode: '0600'
+      no_log: true

@@ -2,6 +2,14 @@
 .env
 .env.*
 !.env.example
+**/.env
+**/backups/
+*.dump
+**/.vault_pass*
+ansible/vars/*vault*.yaml
+
+# Machine-specific inventory
+ansible/inventory/hosts.ini
 
 # Logs
 *.log
@@ -12,3 +20,4 @@
 # Editor backup files
 *~
 backups/
+*.save

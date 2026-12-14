@@ -1,0 +1,21 @@
+---
+- name: Configures uncomplicated firewall for ssh traffic
+  hosts: assessment
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Allow ssh and http traffic using the ufw
+      community.general.ufw:
+        rule: allow
+        proto: tcp
+        port: "{{ item }}"
+      loop:
+        - '22'
+        - '80'
+
+    - name: Enable firewall and set default incoming policy to deny
+      community.general.ufw:
+        state: enabled
+        default: deny
+        direction: incoming

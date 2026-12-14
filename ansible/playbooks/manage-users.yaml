@@ -1,0 +1,29 @@
+---
+- name: Create a service group and user for application function
+  hosts: homelab
+  become: true
+
+  vars:
+    service_directory: /opt/homelab/service-data
+
+  tasks:
+    - name: Create a service group for application function
+      ansible.builtin.group:
+        name: homelab-app
+        system: true
+
+    - name: Create a service user for application function
+      ansible.builtin.user:
+        name: homelab-app
+        group: homelab-app
+        system: true
+        create_home: false
+        shell: /usr/sbin/nologin
+
+    - name: Create a directory for service data
+      ansible.builtin.file:
+        path: "{{ service_directory }}"
+        state: directory
+        owner: homelab-app
+        group: homelab-app
+        mode: "0750"

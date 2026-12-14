@@ -1,0 +1,11 @@
+---
+- name: Ensure docker application is running.
+  hosts: "{{ target_host }}"
+  become: true
+  gather_facts: false
+
+  vars:
+    docker_app_project_src: /opt/homelab/app
+
+  roles:
+    - docker_app

@@ -1,0 +1,34 @@
+---
+- name: Configure ssh on a server
+  hosts: assessment
+  become: true
+  gather_facts: false
+
+  vars:
+    password_authentication: "no"
+    kbdinteractive_authentication: "no"
+    pubkey_authentication: "yes"
+
+  tasks:
+    - name: Enable public key authentication and disable all other forms of authentication with custom hardening file
+      ansible.builtin.template:
+        src: ../templates/ssh.conf.j2
+        dest: /etc/ssh/sshd_config.d/00-hardening.conf
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+        backup: true
+      notify:
+        - Configuration Updated
+        - Reload SSH
+
+  handlers:
+    - name: Configuration Updated
+      ansible.builtin.command: /usr/sbin/sshd -t
+      changed_when: false
+
+    - name: Reload SSH
+      ansible.builtin.systemd_service:
+        name: ssh
+        state: reloaded

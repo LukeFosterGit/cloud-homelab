@@ -1,0 +1,15 @@
+---
+application_owner: foster
+application_group: foster
+
+baseline_packages:
+  - curl
+  - git
+  - htop
+  - tree
+  - unzip
+
+baseline_directories:
+  - /opt/homelab
+  - /opt/homelab/config
+  - /opt/homelab/logs
